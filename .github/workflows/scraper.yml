@@ -1,0 +1,27 @@
+name: Kletter Scraper
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # alle 30 Minuten
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Install Python deps
+        run: pip install requests beautifulsoup4
+
+      - name: Run scraper
+        run: python scrape_once.py
+
+      - name: Commit updated log
+        run: |
+          git config --global user.email "bot@example.com"
+          git config --global user.name "Scraper Bot"
+          git add kletter_log.txt
+          git commit -m "Update log" || echo "Keine Änderungen"
+          git push
