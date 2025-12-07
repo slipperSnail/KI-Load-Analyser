@@ -1,6 +1,7 @@
 import requests
 from bs4 import BeautifulSoup
 from datetime import datetime
+from zoneinfo import ZoneInfo  # Python 3.9+
 import random
 
 URL = "https://www.kletterzentrum-innsbruck.at/"
@@ -22,18 +23,20 @@ def read_percentages():
         if seil and boulder:
             return seil["data-percentage"], boulder["data-percentage"]
 
-        # Wenn irgendwas fehlt → None zurückgeben
         return None, None
 
     except Exception:
         return None, None
 
 
-# --- EINMALIGE AUSFÜHRUNG (für GitHub Actions ideal) ---
+# --- EINMALIGE AUSFÜHRUNG ---
 seil, boulder = read_percentages()
 
 if seil and boulder:
-    timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    # Timestamp in Mitteleuropäischer Zeit
+    now = datetime.now(ZoneInfo("Europe/Berlin"))
+    weekday = now.strftime("%a")  # Abgekürzter Wochentag: Mo, Di, Mi, ...
+    timestamp = now.strftime(f"{weekday} %Y-%m-%d %H:%M:%S")
 
     with open(LOGFILE, "a") as f:
         f.write(f"{timestamp} - Seil: {seil}% | Boulder: {boulder}%\n")
