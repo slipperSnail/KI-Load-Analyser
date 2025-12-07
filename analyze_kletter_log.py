@@ -37,10 +37,10 @@ heatmap_boulder = df.groupby(["Stunde", "Wochentag"])["Boulder"].mean().unstack(
 heatmap_seil = heatmap_seil.reindex(range(9,23), fill_value=np.nan)
 heatmap_boulder = heatmap_boulder.reindex(range(9,23), fill_value=np.nan)
 
-# 6️⃣ Heatmap Seil
+# 6️⃣ Heatmap Seil (Grün→Rot)
 plt.figure(figsize=(12,6))
 plt.title("Durchschnittliche Seil-Auslastung")
-plt.imshow(heatmap_seil.T, aspect='auto', cmap="YlGnBu", origin="lower")
+plt.imshow(heatmap_seil.T, aspect='auto', cmap="RdYlGn_r", origin="lower")
 plt.colorbar(label="Seil-Auslastung (%)")
 plt.xticks(range(len(heatmap_seil.index)), heatmap_seil.index)
 plt.yticks(range(len(heatmap_seil.columns)), heatmap_seil.columns)
@@ -50,10 +50,10 @@ plt.tight_layout()
 plt.savefig(os.path.join(GRAPH_DIR, "seil_heatmap.png"))
 plt.close()
 
-# 7️⃣ Heatmap Boulder
+# 7️⃣ Heatmap Boulder (Grün→Rot)
 plt.figure(figsize=(12,6))
 plt.title("Durchschnittliche Boulder-Auslastung")
-plt.imshow(heatmap_boulder.T, aspect='auto', cmap="YlGnBu", origin="lower")
+plt.imshow(heatmap_boulder.T, aspect='auto', cmap="RdYlGn_r", origin="lower")
 plt.colorbar(label="Boulder-Auslastung (%)")
 plt.xticks(range(len(heatmap_boulder.index)), heatmap_boulder.index)
 plt.yticks(range(len(heatmap_boulder.columns)), heatmap_boulder.columns)
