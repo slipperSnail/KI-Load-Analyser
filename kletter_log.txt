@@ -1,5 +1,5 @@
-2025-12-07 11:18:34 - Seil: 71% | Boulder: 53%
-2025-12-07 11:28:43 - Seil: 71% | Boulder: 53%
-2025-12-07 11:29:43 - Seil: 71% | Boulder: 53%
-2025-12-07 11:41:13 - Seil: 67% | Boulder: 59%
-2025-12-07 11:48:45 - Seil: 65% | Boulder: 61%
+Sonntag 2025-12-07 12:18:34 - Seil: 71% | Boulder: 53%
+Sonntag 2025-12-07 12:28:43 - Seil: 71% | Boulder: 53%
+Sonntag 2025-12-07 12:29:43 - Seil: 71% | Boulder: 53%
+Sonntag 2025-12-07 12:41:13 - Seil: 67% | Boulder: 59%
+Sonntag 2025-12-07 12:48:45 - Seil: 65% | Boulder: 61%
