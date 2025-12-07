@@ -12,6 +12,9 @@ jobs:
     steps:
       - uses: actions/checkout@v3
 
+      - name: Pull latest changes before modifying log
+        run: git pull --rebase origin main || true
+
       - name: Install Python deps
         run: pip install requests beautifulsoup4
 
