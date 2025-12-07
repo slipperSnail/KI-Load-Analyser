@@ -17,7 +17,7 @@ jobs:
         run: pip install pandas matplotlib
         
       - name: Run Analysis V2
-        run: python analyze_kletter_log_v2.py
+        run: python analyze_kletter_log.py
 
       - name: Commit and Push Graphs
         run: |
