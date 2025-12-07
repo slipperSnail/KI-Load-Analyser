@@ -3,7 +3,8 @@ name: Analyze Kletter Log
 on:
   workflow_dispatch:    # Manuell startbar
   schedule:
-    - cron: "0 20 * * *"  # Täglich um 20:00 UTC (21:00 MEZ im Winter)
+    - cron: "0 * * * *"   # bei Minute 0 jeder Stunde
+
 
 jobs:
   analyze:
