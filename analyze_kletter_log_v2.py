@@ -2,6 +2,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import os
 import numpy as np
+import re
 
 LOGFILE = "kletter_log.txt"
 GRAPH_DIR = "graphs"
@@ -14,11 +15,15 @@ data = []
 with open(LOGFILE, "r") as f:
     for line in f:
         try:
+            # Zeile splitten
             datepart, rest = line.split(" - ")
             weekday, date, time = datepart.split()
             seil_str, boulder_str = rest.split(" | ")
-            seil = seil_str.split(":")[1].strip().replace("%","")
-            boulder = boulder_str.split(":")[1].strip().replace("%","")
+            
+            # % entfernen und numerisch machen
+            seil = re.sub(r"[^0-9]", "", seil_str)
+            boulder = re.sub(r"[^0-9]", "", boulder_str)
+            
             data.append([weekday, date, time, seil, boulder])
         except Exception:
             continue
