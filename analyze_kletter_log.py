@@ -2,7 +2,7 @@ import pandas as pd
 import matplotlib.pyplot as plt
 import os
 
-LOGFILE = "kletter_log_dummy.txt"
+LOGFILE = "kletter_log.txt"
 GRAPH_DIR = "graphs"
 
 # 1️⃣ Ordner für Graphen erstellen
