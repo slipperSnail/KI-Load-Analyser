@@ -60,3 +60,37 @@ min_seil = heatmap_seil.stack().idxmin()
 min_boulder = heatmap_boulder.stack().idxmin()
 print(f"Beste Zeit für Seil: Stunde {min_seil[0]}, Wochentag {min_seil[1]}")
 print(f"Beste Zeit für Boulder: Stunde {min_boulder[0]}, Wochentag {min_boulder[1]}")
+
+
+# 8️⃣ Beste Zeiten ausgeben und in Datei schreiben
+# Gruppieren nach Wochentag, dann Stunde mit minimaler Seil-/Boulder-Auslastung
+best_times = []
+
+for day in df["Wochentag"].unique():
+    day_data = df[df["Wochentag"] == day]
+    
+    # Heatmap-ähnliche Pivot-Tabelle für die Stunde
+    pivot_seil = day_data.groupby("Stunde")["Seil"].mean()
+    pivot_boulder = day_data.groupby("Stunde")["Boulder"].mean()
+    
+    best_seil_hour = pivot_seil.idxmin()
+    best_boulder_hour = pivot_boulder.idxmin()
+    
+    best_times.append({
+        "Wochentag": day,
+        "Seil_best_hour": best_seil_hour,
+        "Seil_val": pivot_seil.loc[best_seil_hour],
+        "Boulder_best_hour": best_boulder_hour,
+        "Boulder_val": pivot_boulder.loc[best_boulder_hour]
+    })
+
+# Ausgabe in Terminal
+for entry in best_times:
+    print(f"{entry['Wochentag']}: Beste Seil-Zeit: {entry['Seil_best_hour']} Uhr ({entry['Seil_val']}%), "
+          f"Beste Boulder-Zeit: {entry['Boulder_best_hour']} Uhr ({entry['Boulder_val']}%)")
+
+# Optional in Datei speichern
+with open("best_times_per_day.txt", "w") as f:
+    for entry in best_times:
+        f.write(f"{entry['Wochentag']}: Beste Seil-Zeit: {entry['Seil_best_hour']} Uhr ({entry['Seil_val']}%), "
+                f"Beste Boulder-Zeit: {entry['Boulder_best_hour']} Uhr ({entry['Boulder_val']}%)\n")
