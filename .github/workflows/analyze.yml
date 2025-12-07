@@ -15,10 +15,6 @@ jobs:
 
       - name: Install Python deps
         run: pip install pandas matplotlib
-
-      - name: Run Analysis
-        run: python analyze_kletter_log.py
-
         
       - name: Run Analysis V2
         run: python analyze_kletter_log_v2.py
