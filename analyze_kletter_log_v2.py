@@ -20,7 +20,7 @@ with open(LOGFILE, "r") as f:
             weekday, date, time = datepart.split()
             seil_str, boulder_str = rest.split(" | ")
             
-            # % entfernen und numerisch machen
+            # Alle Nicht-Zahlen entfernen
             seil = re.sub(r"[^0-9]", "", seil_str)
             boulder = re.sub(r"[^0-9]", "", boulder_str)
             
@@ -32,16 +32,18 @@ with open(LOGFILE, "r") as f:
 df = pd.DataFrame(data, columns=["Wochentag", "Datum", "Uhrzeit", "Seil", "Boulder"])
 df["Stunde"] = df["Uhrzeit"].apply(lambda x: int(x.split(":")[0]))
 
-# 4️⃣ Sicherstellen, dass Seil und Boulder numerisch sind
+# 4️⃣ Robust numerisch konvertieren
 df["Seil"] = pd.to_numeric(df["Seil"], errors="coerce")
 df["Boulder"] = pd.to_numeric(df["Boulder"], errors="coerce")
-df = df.dropna(subset=["Seil", "Boulder"])
+df = df.dropna(subset=["Seil", "Boulder"])  # Ungültige Werte entfernen
+df["Seil"] = df["Seil"].astype(float)
+df["Boulder"] = df["Boulder"].astype(float)
 
 # 5️⃣ Durchschnittliche Auslastung pro Stunde und Wochentag
 heatmap_seil = df.groupby(["Stunde", "Wochentag"])["Seil"].mean().unstack()
 heatmap_boulder = df.groupby(["Stunde", "Wochentag"])["Boulder"].mean().unstack()
 
-# 6️⃣ Funktion zum Plotten von Heatmap + beste Zeit markieren
+# 6️⃣ Heatmap plotten
 def plot_heatmap(data, title, filename):
     plt.figure(figsize=(12,6))
     plt.title(title)
@@ -53,7 +55,7 @@ def plot_heatmap(data, title, filename):
     plt.ylabel("Wochentag")
     
     # Beste Zeit markieren
-    best = data.stack().idxmin()  # (Stunde, Wochentag)
+    best = data.stack().idxmin()
     plt.scatter(best[0], list(data.columns).index(best[1]), color='red', s=100, label="Beste Zeit")
     plt.legend()
     
@@ -61,11 +63,10 @@ def plot_heatmap(data, title, filename):
     plt.savefig(os.path.join(GRAPH_DIR, filename))
     plt.close()
 
-# 7️⃣ Heatmaps speichern
 plot_heatmap(heatmap_seil, "Durchschnittliche Seil-Auslastung", "seil_heatmap.png")
 plot_heatmap(heatmap_boulder, "Durchschnittliche Boulder-Auslastung", "boulder_heatmap.png")
 
-# 8️⃣ Balkendiagramm pro Wochentag
+# 7️⃣ Balkendiagramm pro Wochentag
 def plot_bar(df, title, filename):
     avg_per_day = df.groupby("Wochentag").mean()[["Seil", "Boulder"]]
     avg_per_day.plot(kind='bar', figsize=(10,6))
@@ -78,7 +79,7 @@ def plot_bar(df, title, filename):
 
 plot_bar(df, "Durchschnittliche Auslastung pro Wochentag", "avg_per_day.png")
 
-# 9️⃣ Beste Zeiten ausgeben
+# 8️⃣ Beste Zeiten ausgeben
 min_seil = heatmap_seil.stack().idxmin()
 min_boulder = heatmap_boulder.stack().idxmin()
 print(f"Beste Zeit für Seil: Stunde {min_seil[0]}, Wochentag {min_seil[1]}")
