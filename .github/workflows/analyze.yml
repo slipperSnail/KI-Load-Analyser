@@ -1,0 +1,28 @@
+name: Analyze Kletter Log
+
+on:
+  workflow_dispatch:    # Manuell startbar
+  schedule:
+    - cron: "0 20 * * *"  # Täglich um 20:00 UTC (21:00 MEZ im Winter)
+
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@v3
+
+      - name: Install Python deps
+        run: pip install pandas matplotlib
+
+      - name: Run Analysis
+        run: python analyze_kletter_log.py
+
+      - name: Commit and Push Graphs
+        run: |
+          git config --global user.email "bot@example.com"
+          git config --global user.name "Scraper Bot"
+          git add graphs/*.png
+          git commit -m "Update analysis graphs" || echo "No changes"
+          git push
