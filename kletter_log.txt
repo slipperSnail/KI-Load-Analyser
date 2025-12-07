@@ -3,3 +3,4 @@ Sonntag 2025-12-07 12:28:43 - Seil: 71% | Boulder: 53%
 Sonntag 2025-12-07 12:29:43 - Seil: 71% | Boulder: 53%
 Sonntag 2025-12-07 12:41:13 - Seil: 67% | Boulder: 59%
 Sonntag 2025-12-07 12:48:45 - Seil: 65% | Boulder: 61%
+Sun 2025-12-07 12:56:52 - Seil: 65% | Boulder: 61%
