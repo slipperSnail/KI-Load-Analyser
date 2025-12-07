@@ -19,12 +19,15 @@ with open(LOGFILE, "r") as f:
             datepart, rest = line.split(" - ")
             weekday, date, time = datepart.split()
             seil_str, boulder_str = rest.split(" | ")
-            
-            # Alle Nicht-Zahlen entfernen
-            seil = re.sub(r"[^0-9]", "", seil_str)
-            boulder = re.sub(r"[^0-9]", "", boulder_str)
-            
-            data.append([weekday, date, time, seil, boulder])
+
+            # Nur Zahlen extrahieren (leer, %, Buchstaben werden ignoriert)
+            seil_match = re.search(r'(\d+)', seil_str)
+            boulder_match = re.search(r'(\d+)', boulder_str)
+
+            if seil_match and boulder_match:
+                seil = int(seil_match.group(1))
+                boulder = int(boulder_match.group(1))
+                data.append([weekday, date, time, seil, boulder])
         except Exception:
             continue
 
@@ -32,10 +35,10 @@ with open(LOGFILE, "r") as f:
 df = pd.DataFrame(data, columns=["Wochentag", "Datum", "Uhrzeit", "Seil", "Boulder"])
 df["Stunde"] = df["Uhrzeit"].apply(lambda x: int(x.split(":")[0]))
 
-# 4️⃣ Robust numerisch konvertieren
+# 4️⃣ Sicherstellen, dass alles numerisch ist
 df["Seil"] = pd.to_numeric(df["Seil"], errors="coerce")
 df["Boulder"] = pd.to_numeric(df["Boulder"], errors="coerce")
-df = df.dropna(subset=["Seil", "Boulder"])  # Ungültige Werte entfernen
+df = df.dropna(subset=["Seil", "Boulder"])
 df["Seil"] = df["Seil"].astype(float)
 df["Boulder"] = df["Boulder"].astype(float)
 
