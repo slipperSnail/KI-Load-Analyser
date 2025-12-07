@@ -2,7 +2,7 @@ name: Kletter Scraper
 
 on:
   schedule:
-    - cron: "*/1 * * * *"   # alle 1 Minuten
+    - cron: "*/15 * * * *"   # alle 15 Minuten
   workflow_dispatch:
 
 jobs:
