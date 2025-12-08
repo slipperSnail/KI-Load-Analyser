@@ -2,7 +2,7 @@ name: Kletter Scraper
 
 on:
   schedule:
-    - cron: "*/5 * * * *"   # alle 5 Minuten
+    - cron: "*/10 * * * *"   # alle 10 Minuten
   workflow_dispatch:
 
 jobs:
@@ -11,9 +11,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0   # wichtig für rebase!
 
       - name: Pull latest changes before modifying log
-        run: git pull --rebase origin main || true
+        run: |
+          git reset --hard
+          git pull --rebase origin main || true
 
       - name: Install Python deps
         run: pip install requests beautifulsoup4
@@ -23,8 +27,12 @@ jobs:
 
       - name: Commit updated log
         run: |
-          git config --global user.email "bot@example.com"
-          git config --global user.name "Scraper Bot"
+          git config user.email "bot@example.com"
+          git config user.name "Scraper Bot"
           git add kletter_log.txt
-          git commit -m "Update log" || echo "Keine Änderungen"
-          git push
+          git commit -m "Update log" || exit 0
+
+      - name: Push changes safely
+        run: |
+          git pull --rebase origin main || true
+          git push || (git pull --rebase origin main && git push)
