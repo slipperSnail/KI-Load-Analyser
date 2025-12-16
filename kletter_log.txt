@@ -181,3 +181,4 @@ Tue 2025-12-16 12:35:12 - Seil: 18% | Boulder: 33%
 Tue 2025-12-16 12:50:37 - Seil: 16% | Boulder: 35%
 Tue 2025-12-16 14:51:17 - Seil: 20% | Boulder: 35%
 Tue 2025-12-16 15:53:53 - Seil: 27% | Boulder: 41%
+Tue 2025-12-16 16:47:51 - Seil: 39% | Boulder: 48%
