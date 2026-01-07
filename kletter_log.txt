@@ -390,7 +390,6 @@ Sun 2025-12-28 20:43:06 - Seil: 22% | Boulder: 30%
 Sun 2025-12-28 20:56:15 - Seil: 21% | Boulder: 27%
 Sun 2025-12-28 21:41:56 - Seil: 16% | Boulder: 19%
 Sun 2025-12-28 21:55:33 - Seil: 15% | Boulder: 13%
-
 Fri 2026-01-02 09:56:48 - Seil: 31% | Boulder: 21%
 Fri 2026-01-02 10:47:07 - Seil: 57% | Boulder: 55%
 Fri 2026-01-02 10:59:10 - Seil: 57% | Boulder: 55%
@@ -463,7 +462,6 @@ Sun 2026-01-04 20:43:16 - Seil: 2% | Boulder: 53%
 Sun 2026-01-04 20:56:14 - Seil: 1% | Boulder: 51%
 Sun 2026-01-04 21:42:37 - Seil: 0% | Boulder: 41%
 Sun 2026-01-04 21:56:47 - Seil: 0% | Boulder: 39%
-
 Wed 2026-01-07 09:22:25 - Seil: 11% | Boulder: 2%
 Wed 2026-01-07 09:54:26 - Seil: 17% | Boulder: 14%
 Wed 2026-01-07 10:30:46 - Seil: 24% | Boulder: 23%
