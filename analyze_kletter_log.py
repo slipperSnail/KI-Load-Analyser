@@ -83,14 +83,20 @@ for day in df["Wochentag"].unique():
         "Boulder_val": pivot_boulder.loc[best_boulder_hour]
     })
 
-# Terminal-Ausgabe
-for entry in best_times:
+# Custom order for days (starting with Monday)
+day_order = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+
+# Sort the best_times list by the custom day order
+best_times_sorted = sorted(best_times, key=lambda x: day_order.index(x['Wochentag']))
+
+# Terminal-Ausgabe (now sorted by the custom day order)
+for entry in best_times_sorted:
     print(f"{entry['Wochentag']}: Beste Seil-Zeit: {entry['Seil_best_hour']} Uhr ({entry['Seil_val']}%), "
           f"Beste Boulder-Zeit: {entry['Boulder_best_hour']} Uhr ({entry['Boulder_val']}%)")
 
-# In Datei speichern
-output_file = os.path.join(GRAPH_DIR, "best_times_per_day.txt")
+# In Datei speichern (now sorted by the custom day order)
+output_file = os.path.join(GRAPH_DIR, "best_times_per_day_sorted.txt")
 with open(output_file, "w") as f:
-    for entry in best_times:
+    for entry in best_times_sorted:
         f.write(f"{entry['Wochentag']}: Beste Seil-Zeit: {entry['Seil_best_hour']} Uhr ({entry['Seil_val']}%), "
                 f"Beste Boulder-Zeit: {entry['Boulder_best_hour']} Uhr ({entry['Boulder_val']}%)\n")
