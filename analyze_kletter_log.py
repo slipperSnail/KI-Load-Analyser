@@ -84,7 +84,7 @@ for day in df["Wochentag"].unique():
     })
 
 # Custom order for days (starting with Monday)
-day_order = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+day_order = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 # Sort the best_times list by the custom day order
 best_times_sorted = sorted(best_times, key=lambda x: day_order.index(x['Wochentag']))
