@@ -29,9 +29,31 @@ df["Stunde"] = df["Uhrzeit"].apply(lambda x: int(x.split(":")[0]))
 # 3️⃣ Stunden auf 9-22 beschränken
 df = df[(df["Stunde"] >= 9) & (df["Stunde"] <= 22)]
 
+# Define weekday order
+day_order = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+df["Wochentag"] = pd.Categorical(
+    df["Wochentag"],
+    categories=day_order,
+    ordered=True
+)
+
+
 # 4️⃣ Durchschnittliche Auslastung
-heatmap_seil = df.groupby(["Stunde", "Wochentag"])["Seil"].mean().unstack()
-heatmap_boulder = df.groupby(["Stunde", "Wochentag"])["Boulder"].mean().unstack()
+heatmap_seil = (
+    df.groupby(["Stunde", "Wochentag"])["Seil"]
+      .mean()
+      .unstack()
+      .reindex(columns=day_order)
+)
+
+heatmap_boulder = (
+    df.groupby(["Stunde", "Wochentag"])["Boulder"]
+      .mean()
+      .unstack()
+      .reindex(columns=day_order)
+)
+
 
 # 5️⃣ Leere Stunden auffüllen (falls keine Daten)
 heatmap_seil = heatmap_seil.reindex(range(9,23), fill_value=np.nan)
@@ -63,40 +85,3 @@ plt.tight_layout()
 plt.savefig(os.path.join(GRAPH_DIR, "boulder_heatmap.png"))
 plt.close()
 
-# 8️⃣ Beste Zeiten pro Wochentag
-best_times = []
-
-for day in df["Wochentag"].unique():
-    day_data = df[df["Wochentag"] == day]
-    
-    pivot_seil = day_data.groupby("Stunde")["Seil"].mean()
-    pivot_boulder = day_data.groupby("Stunde")["Boulder"].mean()
-    
-    best_seil_hour = pivot_seil.idxmin()
-    best_boulder_hour = pivot_boulder.idxmin()
-    
-    best_times.append({
-        "Wochentag": day,
-        "Seil_best_hour": best_seil_hour,
-        "Seil_val": pivot_seil.loc[best_seil_hour],
-        "Boulder_best_hour": best_boulder_hour,
-        "Boulder_val": pivot_boulder.loc[best_boulder_hour]
-    })
-
-# Custom order for days (starting with Monday)
-day_order = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-
-# Sort the best_times list by the custom day order
-best_times_sorted = sorted(best_times, key=lambda x: day_order.index(x['Wochentag']))
-
-# Terminal-Ausgabe (now sorted by the custom day order)
-for entry in best_times_sorted:
-    print(f"{entry['Wochentag']}: Beste Seil-Zeit: {entry['Seil_best_hour']} Uhr ({entry['Seil_val']}%), "
-          f"Beste Boulder-Zeit: {entry['Boulder_best_hour']} Uhr ({entry['Boulder_val']}%)")
-
-# In Datei speichern (now sorted by the custom day order)
-output_file = os.path.join(GRAPH_DIR, "best_times_per_day_sorted.txt")
-with open(output_file, "w") as f:
-    for entry in best_times_sorted:
-        f.write(f"{entry['Wochentag']}: Beste Seil-Zeit: {entry['Seil_best_hour']} Uhr ({entry['Seil_val']}%), "
-                f"Beste Boulder-Zeit: {entry['Boulder_best_hour']} Uhr ({entry['Boulder_val']}%)\n")
