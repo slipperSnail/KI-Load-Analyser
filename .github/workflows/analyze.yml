@@ -1,5 +1,9 @@
 name: Analyze Kletter Log
 
+
+permissions:
+  contents: write
+  
 on:
   workflow_dispatch:    # Manuell startbar
   schedule:
