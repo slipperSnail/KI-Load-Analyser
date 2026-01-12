@@ -1,45 +1,81 @@
 import pandas as pd
+import matplotlib
+matplotlib.use("Agg")  # wichtig für GitHub Actions
 import matplotlib.pyplot as plt
 import os
 import numpy as np
+from datetime import datetime
 
 LOGFILE = "kletter_log.txt"
 GRAPH_DIR = "graphs"
 
-# 1️⃣ Ordner für Graphen erstellen
+# -----------------------------
+# Setup
+# -----------------------------
 os.makedirs(GRAPH_DIR, exist_ok=True)
 
-# 2️⃣ Daten einlesen
-data = []
+records = []
+
+# -----------------------------
+# Logfile einlesen
+# -----------------------------
 with open(LOGFILE, "r") as f:
     for line in f:
         try:
-            datepart, rest = line.split(" - ")
-            weekday, date, time = datepart.split()
+            # Beispiel:
+            # Sun 2025-12-07 12:18:34 - Seil: 71% | Boulder: 53%
+            datepart, rest = line.strip().split(" - ")
+
+            weekday_str, date_str, time_str = datepart.split()
+            timestamp = datetime.strptime(
+                f"{date_str} {time_str}", "%Y-%m-%d %H:%M:%S"
+            )
+
             seil_str, boulder_str = rest.split(" | ")
-            seil = int(seil_str.split(":")[1].strip().replace("%",""))
-            boulder = int(boulder_str.split(":")[1].strip().replace("%",""))
-            data.append([weekday, date, time, seil, boulder])
+            seil = int(seil_str.split(":")[1].replace("%", "").strip())
+            boulder = int(boulder_str.split(":")[1].replace("%", "").strip())
+
+            records.append({
+                "Timestamp": timestamp,
+                "Seil": seil,
+                "Boulder": boulder
+            })
+
         except Exception:
             continue
 
-df = pd.DataFrame(data, columns=["Wochentag", "Datum", "Uhrzeit", "Seil", "Boulder"])
-df["Stunde"] = df["Uhrzeit"].apply(lambda x: int(x.split(":")[0]))
+# -----------------------------
+# DataFrame bauen
+# -----------------------------
+df = pd.DataFrame(records)
 
-# 3️⃣ Stunden auf 9-22 beschränken
-df = df[(df["Stunde"] >= 9) & (df["Stunde"] <= 22)]
+if df.empty:
+    print("⚠️ Keine Daten im Log gefunden – Abbruch")
+    exit(0)
 
-# Define weekday order
+df["Stunde"] = df["Timestamp"].dt.hour
+df["Wochentag"] = df["Timestamp"].dt.day_name().str[:3]
+
+# Reihenfolge Montag → Sonntag
 day_order = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-
 df["Wochentag"] = pd.Categorical(
     df["Wochentag"],
     categories=day_order,
     ordered=True
 )
 
+# -----------------------------
+# Stundenfilter (9–22)
+# -----------------------------
+df = df[(df["Stunde"] >= 9) & (df["Stunde"] <= 22)]
 
-# 4️⃣ Durchschnittliche Auslastung
+if df.empty:
+    print("⚠️ Alle Daten durch Stundenfilter entfernt – Abbruch")
+    exit(0)
+
+# -----------------------------
+# Heatmap-Daten
+# -----------------------------
 heatmap_seil = (
     df.groupby(["Stunde", "Wochentag"])["Seil"]
       .mean()
@@ -54,34 +90,45 @@ heatmap_boulder = (
       .reindex(columns=day_order)
 )
 
+heatmap_seil = heatmap_seil.reindex(range(9, 23))
+heatmap_boulder = heatmap_boulder.reindex(range(9, 23))
 
-# 5️⃣ Leere Stunden auffüllen (falls keine Daten)
-heatmap_seil = heatmap_seil.reindex(range(9,23), fill_value=np.nan)
-heatmap_boulder = heatmap_boulder.reindex(range(9,23), fill_value=np.nan)
+# -----------------------------
+# Plot-Funktion
+# -----------------------------
+def save_heatmap(data, title, filename, label):
+    plt.figure(figsize=(12, 6))
+    plt.imshow(
+        data.T,
+        aspect="auto",
+        cmap="RdYlGn_r",
+        origin="lower"
+    )
+    plt.colorbar(label=label)
+    plt.xticks(range(len(data.index)), data.index)
+    plt.yticks(range(len(data.columns)), data.columns)
+    plt.xlabel("Stunde")
+    plt.ylabel("Wochentag")
+    plt.title(f"{title}\nGeneriert: {datetime.now():%Y-%m-%d %H:%M}")
+    plt.tight_layout()
+    plt.savefig(os.path.join(GRAPH_DIR, filename))
+    plt.close()
 
-# 6️⃣ Heatmap Seil (Grün→Rot)
-plt.figure(figsize=(12,6))
-plt.title("Durchschnittliche Seil-Auslastung")
-plt.imshow(heatmap_seil.T, aspect='auto', cmap="RdYlGn_r", origin="lower")
-plt.colorbar(label="Seil-Auslastung (%)")
-plt.xticks(range(len(heatmap_seil.index)), heatmap_seil.index)
-plt.yticks(range(len(heatmap_seil.columns)), heatmap_seil.columns)
-plt.xlabel("Stunde")
-plt.ylabel("Wochentag")
-plt.tight_layout()
-plt.savefig(os.path.join(GRAPH_DIR, "seil_heatmap.png"))
-plt.close()
+# -----------------------------
+# Graphen erzeugen
+# -----------------------------
+save_heatmap(
+    heatmap_seil,
+    "Durchschnittliche Seil-Auslastung",
+    "seil_heatmap.png",
+    "Seil-Auslastung (%)"
+)
 
-# 7️⃣ Heatmap Boulder (Grün→Rot)
-plt.figure(figsize=(12,6))
-plt.title("Durchschnittliche Boulder-Auslastung")
-plt.imshow(heatmap_boulder.T, aspect='auto', cmap="RdYlGn_r", origin="lower")
-plt.colorbar(label="Boulder-Auslastung (%)")
-plt.xticks(range(len(heatmap_boulder.index)), heatmap_boulder.index)
-plt.yticks(range(len(heatmap_boulder.columns)), heatmap_boulder.columns)
-plt.xlabel("Stunde")
-plt.ylabel("Wochentag")
-plt.tight_layout()
-plt.savefig(os.path.join(GRAPH_DIR, "boulder_heatmap.png"))
-plt.close()
+save_heatmap(
+    heatmap_boulder,
+    "Durchschnittliche Boulder-Auslastung",
+    "boulder_heatmap.png",
+    "Boulder-Auslastung (%)"
+)
 
+print("✅ Analyse abgeschlossen – Graphen aktualisiert")
