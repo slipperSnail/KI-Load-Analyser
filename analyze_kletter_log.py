@@ -13,6 +13,9 @@ os.makedirs(GRAPH_DIR, exist_ok=True)
 
 records = []
 
+# -----------------------------
+# Logfile einlesen
+# -----------------------------
 with open(LOGFILE, "r") as f:
     for line in f:
         try:
@@ -22,6 +25,7 @@ with open(LOGFILE, "r") as f:
 
             seil_str, boulder_str = rest.split(" | ")
             records.append({
+                "Timestamp": ts,
                 "Stunde": ts.hour,
                 "Wochentag": ts.strftime("%a"),
                 "Seil": int(seil_str.split(":")[1].replace("%","")),
@@ -35,41 +39,80 @@ if df.empty:
     print("Keine Daten")
     exit(0)
 
-# Filter Stunden
+# -----------------------------
+# Stundenfilter 9–22
+# -----------------------------
 df = df[(df["Stunde"] >= 9) & (df["Stunde"] <= 22)]
 
 # -----------------------------
-# Categorical für Wochentage
+# Wochentag als Categorical für richtige Reihenfolge
 # -----------------------------
-days = ["Sun","Sat","Fri","Thu","Wed","Tue","Mon"]
+days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]  # Montag oben
 df["Wochentag"] = pd.Categorical(df["Wochentag"], categories=days, ordered=True)
 
-# Aggregation
 hours = list(range(9,23))
-heatmap_seil = df.groupby(["Wochentag","Stunde"])["Seil"].mean().unstack()
-heatmap_seil = heatmap_seil.reindex(columns=hours)  # nur Spalten neu ordnen
-
-heatmap_boulder = df.groupby(["Wochentag","Stunde"])["Boulder"].mean().unstack()
-heatmap_boulder = heatmap_boulder.reindex(columns=hours)
 
 # -----------------------------
-# Plot
+# Aggregation: Mittelwert pro Wochentag + Stunde
+# -----------------------------
+heatmap_seil = (
+    df.groupby(["Wochentag","Stunde"])["Seil"]
+      .mean()
+      .unstack()
+      .reindex(columns=hours)
+)
+
+heatmap_boulder = (
+    df.groupby(["Wochentag","Stunde"])["Boulder"]
+      .mean()
+      .unstack()
+      .reindex(columns=hours)
+)
+
+# -----------------------------
+# Plot-Funktion
 # -----------------------------
 def save_heatmap(data, title, filename, label):
     plt.figure(figsize=(12,6))
-    plt.imshow(data.values, cmap="RdYlGn_r", aspect="auto", origin="upper")
+
+    plt.imshow(
+        data.values,
+        cmap="RdYlGn_r",
+        aspect="auto",
+        origin="upper",
+        vmin=0, vmax=100  # Farbskala fixieren
+    )
     plt.colorbar(label=label)
+
+    # Ticks auf Zellmitten
     plt.xticks(np.arange(len(hours)) + 0.5, hours)
-    plt.yticks(np.arange(len(data.index)) + 0.5, data.index)
+    plt.yticks(np.arange(len(days)) + 0.5, days)
+
     plt.xlabel("Stunde")
     plt.ylabel("Wochentag")
     plt.title(f"{title}\nGeneriert: {datetime.now():%Y-%m-%d %H:%M}")
+
+    # Hintergrund hellgrau für leere Zellen
     plt.gca().set_facecolor("#eeeeee")
     plt.tight_layout()
     plt.savefig(os.path.join(GRAPH_DIR, filename))
     plt.close()
 
-save_heatmap(heatmap_seil, "Durchschnittliche Seil-Auslastung", "seil_heatmap.png", "Seil-Auslastung (%)")
-save_heatmap(heatmap_boulder, "Durchschnittliche Boulder-Auslastung", "boulder_heatmap.png", "Boulder-Auslastung (%)")
+# -----------------------------
+# Heatmaps erzeugen
+# -----------------------------
+save_heatmap(
+    heatmap_seil,
+    "Durchschnittliche Seil-Auslastung",
+    "seil_heatmap.png",
+    "Seil-Auslastung (%)"
+)
+
+save_heatmap(
+    heatmap_boulder,
+    "Durchschnittliche Boulder-Auslastung",
+    "boulder_heatmap.png",
+    "Boulder-Auslastung (%)"
+)
 
 print("✅ Analyse abgeschlossen – Montag & Sonntag korrekt")
