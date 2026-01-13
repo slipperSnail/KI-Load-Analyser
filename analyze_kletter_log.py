@@ -42,12 +42,12 @@ if df.empty:
 # -----------------------------
 # Stundenfilter 9–22
 # -----------------------------
-df = df[(df["Stunde"] >= 9) & (df["Stunde"] <= 22)]
+df = df[(df["Stunde"] >= 9) & (df["Stunde"] <= 21)]
 
 # -----------------------------
 # Wochentag als Categorical für richtige Reihenfolge
 # -----------------------------
-days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]  # Montag oben
+days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
 df["Wochentag"] = pd.Categorical(df["Wochentag"], categories=days, ordered=True)
 
 hours = list(range(9,23))
@@ -59,14 +59,14 @@ heatmap_seil = (
     df.groupby(["Wochentag","Stunde"])["Seil"]
       .mean()
       .unstack()
-      .reindex(columns=hours)
+      .reindex(index=days, columns=hours)
 )
 
 heatmap_boulder = (
     df.groupby(["Wochentag","Stunde"])["Boulder"]
       .mean()
       .unstack()
-      .reindex(columns=hours)
+      .reindex(index=days, columns=hours)
 )
 
 # -----------------------------
@@ -80,19 +80,17 @@ def save_heatmap(data, title, filename, label):
         cmap="RdYlGn_r",
         aspect="auto",
         origin="upper",
-        vmin=0, vmax=100  # Farbskala fixieren
+        vmin=0, vmax=100
     )
     plt.colorbar(label=label)
 
-    # Ticks auf Zellmitten
-    plt.xticks(np.arange(len(hours)) + 0.5, hours)
-    plt.yticks(np.arange(len(days)) + 0.5, days)
+    plt.xticks(np.arange(len(hours)), hours)
+    plt.yticks(np.arange(len(days)), days)
 
     plt.xlabel("Stunde")
     plt.ylabel("Wochentag")
     plt.title(f"{title}\nGeneriert: {datetime.now():%Y-%m-%d %H:%M}")
 
-    # Hintergrund hellgrau für leere Zellen
     plt.gca().set_facecolor("#eeeeee")
     plt.tight_layout()
     plt.savefig(os.path.join(GRAPH_DIR, filename))
@@ -115,4 +113,4 @@ save_heatmap(
     "Boulder-Auslastung (%)"
 )
 
-print("✅ Analyse abgeschlossen – Montag & Sonntag korrekt")
+print("✅ Analyse abgeschlossen")
