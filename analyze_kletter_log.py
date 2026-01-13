@@ -129,14 +129,14 @@ def save_heatmap(data, title, filename, label):
 save_heatmap(
     heatmap_seil,
     "Durchschnittliche Seil-Auslastung (30-Minuten)",
-    "seil_heatmap_30min.png",
+    "seil_heatmap.png",
     "Seil-Auslastung (%)"
 )
 
 save_heatmap(
     heatmap_boulder,
     "Durchschnittliche Boulder-Auslastung (30-Minuten)",
-    "boulder_heatmap_30min.png",
+    "boulder_heatmap.png",
     "Boulder-Auslastung (%)"
 )
 
