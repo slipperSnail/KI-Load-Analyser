@@ -61,7 +61,7 @@ df = df[(df["Zeit"] >= 9.0) & (df["Zeit"] <= 22.0)]
 # Feste Reihenfolge
 # =============================
 days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-times = [h + m for h in range(9, 23) for m in (0.0, 0.5)]
+times = [h + m for h in range(9, 22) for m in (0.0, 0.5)]
 
 df["Wochentag"] = pd.Categorical(
     df["Wochentag"],
