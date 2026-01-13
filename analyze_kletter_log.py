@@ -6,7 +6,7 @@ import os
 import numpy as np
 from datetime import datetime
 
-LOGFILE = "kletter_log.txt"
+LOGFILE = "kletter_log2.txt"
 GRAPH_DIR = "graphs"
 
 # -----------------------------
