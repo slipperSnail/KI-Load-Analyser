@@ -57,7 +57,7 @@ df["Stunde"] = df["Timestamp"].dt.hour
 df["Wochentag"] = df["Timestamp"].dt.day_name().str[:3]
 
 # Reihenfolge Montag → Sonntag
-day_order = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+day_order = ["Sun", "Sat", "Fri", "Thu", "Wed", "Tue", "Mon"]
 df["Wochentag"] = pd.Categorical(
     df["Wochentag"],
     categories=day_order,
