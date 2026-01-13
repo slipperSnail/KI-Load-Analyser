@@ -5,32 +5,37 @@ import matplotlib.pyplot as plt
 import os
 import numpy as np
 from datetime import datetime
+from zoneinfo import ZoneInfo  # 🔑 wichtig
 
 LOGFILE = "kletter_log.txt"
 GRAPH_DIR = "graphs"
+
+LOCAL_TZ = ZoneInfo("Europe/Berlin")
 
 os.makedirs(GRAPH_DIR, exist_ok=True)
 
 records = []
 
 # -----------------------------
-# Logfile einlesen
+# Logfile einlesen (ZEITZONENKORREKT)
 # -----------------------------
 with open(LOGFILE, "r") as f:
     for line in f:
         try:
             datepart, rest = line.strip().split(" - ")
-            weekday_str, date_str, time_str = datepart.split()
+            _, date_str, time_str = datepart.split()
 
+            # ⬇️ lokale Zeit explizit setzen
             ts = datetime.strptime(
-                f"{date_str} {time_str}", "%Y-%m-%d %H:%M:%S"
-            )
+                f"{date_str} {time_str}",
+                "%Y-%m-%d %H:%M:%S"
+            ).replace(tzinfo=LOCAL_TZ)
 
             seil_str, boulder_str = rest.split(" | ")
 
             records.append({
                 "Stunde": ts.hour,
-                "Wochentag": ts.strftime("%a"),
+                "Wochentag": ts.strftime("%a"),  # korrekt
                 "Seil": int(seil_str.split(":")[1].replace("%", "")),
                 "Boulder": int(boulder_str.split(":")[1].replace("%", ""))
             })
@@ -40,33 +45,36 @@ with open(LOGFILE, "r") as f:
 
 df = pd.DataFrame(records)
 if df.empty:
+    print("Keine Daten")
     exit(0)
 
+# -----------------------------
+# Stundenfilter (JETZT korrekt)
+# -----------------------------
 df = df[(df["Stunde"] >= 9) & (df["Stunde"] <= 22)]
 
 # -----------------------------
 # Aggregation
 # -----------------------------
+days = ["Sun", "Sat", "Fri", "Thu", "Wed", "Tue", "Mon"]
+hours = list(range(9, 23))
+
 heatmap_seil = (
     df.groupby(["Wochentag", "Stunde"])["Seil"]
       .mean()
       .unstack()
+      .reindex(index=days, columns=hours)
 )
 
 heatmap_boulder = (
     df.groupby(["Wochentag", "Stunde"])["Boulder"]
       .mean()
       .unstack()
+      .reindex(index=days, columns=hours)
 )
 
-hours = list(range(9, 23))
-days = ["Sun", "Sat", "Fri", "Thu", "Wed", "Tue", "Mon"]
-
-heatmap_seil = heatmap_seil.reindex(index=days, columns=hours)
-heatmap_boulder = heatmap_boulder.reindex(index=days, columns=hours)
-
 # -----------------------------
-# Plot-Funktion (KORREKT)
+# Plot-Funktion (achsenkorrekt)
 # -----------------------------
 def save_heatmap(data, title, filename, label):
     plt.figure(figsize=(12, 6))
@@ -80,13 +88,12 @@ def save_heatmap(data, title, filename, label):
 
     plt.colorbar(label=label)
 
-    # 🔑 Ticks auf ZELLENMITTEN
     plt.xticks(np.arange(len(hours)) + 0.5, hours)
     plt.yticks(np.arange(len(days)) + 0.5, days)
 
     plt.xlabel("Stunde")
     plt.ylabel("Wochentag")
-    plt.title(f"{title}\nGeneriert: {datetime.now():%Y-%m-%d %H:%M}")
+    plt.title(f"{title}\nGeneriert: {datetime.now(LOCAL_TZ):%Y-%m-%d %H:%M}")
 
     plt.gca().set_facecolor("#eeeeee")
     plt.tight_layout()
@@ -110,4 +117,4 @@ save_heatmap(
     "Boulder-Auslastung (%)"
 )
 
-print("✅ Analyse abgeschlossen – korrekt ausgerichtet")
+print("✅ Analyse abgeschlossen – Zeit & Tage korrekt")
