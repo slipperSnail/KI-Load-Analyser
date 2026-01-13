@@ -37,6 +37,8 @@ with open(LOGFILE, "r") as f:
 
             records.append({
                 "Timestamp": timestamp,
+                "Stunde": timestamp.hour,
+                "Wochentag": timestamp.strftime("%a"),  # Mon Tue Wed ...
                 "Seil": seil,
                 "Boulder": boulder
             })
@@ -53,17 +55,6 @@ if df.empty:
     print("⚠️ Keine Daten im Log gefunden – Abbruch")
     exit(0)
 
-df["Stunde"] = df["Timestamp"].dt.hour
-df["Wochentag"] = df["Timestamp"].dt.day_name().str[:3]
-
-# Reihenfolge Montag → Sonntag
-day_order = ["Sun", "Sat", "Fri", "Thu", "Wed", "Tue", "Mon"]
-df["Wochentag"] = pd.Categorical(
-    df["Wochentag"],
-    categories=day_order,
-    ordered=True
-)
-
 # -----------------------------
 # Stundenfilter (9–22)
 # -----------------------------
@@ -74,24 +65,32 @@ if df.empty:
     exit(0)
 
 # -----------------------------
-# Heatmap-Daten
+# Heatmap-Daten (LOGISCH korrekt)
 # -----------------------------
 heatmap_seil = (
-    df.groupby(["Stunde", "Wochentag"])["Seil"]
+    df.groupby(["Stunde", "Wochentag"], sort=False)["Seil"]
       .mean()
       .unstack()
-      .reindex(columns=day_order)
 )
 
 heatmap_boulder = (
-    df.groupby(["Stunde", "Wochentag"])["Boulder"]
+    df.groupby(["Stunde", "Wochentag"], sort=False)["Boulder"]
       .mean()
       .unstack()
-      .reindex(columns=day_order)
 )
 
-heatmap_seil = heatmap_seil.reindex(range(9, 23))
-heatmap_boulder = heatmap_boulder.reindex(range(9, 23))
+# Stunden vollständig machen
+hours = list(range(9, 23))
+heatmap_seil = heatmap_seil.reindex(hours)
+heatmap_boulder = heatmap_boulder.reindex(hours)
+
+# -----------------------------
+# DISPLAY-ORDER (nur Anzeige!)
+# -----------------------------
+day_display_order = ["Sun", "Sat", "Fri", "Thu", "Wed", "Tue", "Mon"]
+
+heatmap_seil = heatmap_seil[day_display_order]
+heatmap_boulder = heatmap_boulder[day_display_order]
 
 # -----------------------------
 # Plot-Funktion
@@ -104,12 +103,17 @@ def save_heatmap(data, title, filename, label):
         cmap="RdYlGn_r",
         origin="lower"
     )
+
     plt.colorbar(label=label)
     plt.xticks(range(len(data.index)), data.index)
     plt.yticks(range(len(data.columns)), data.columns)
     plt.xlabel("Stunde")
     plt.ylabel("Wochentag")
     plt.title(f"{title}\nGeneriert: {datetime.now():%Y-%m-%d %H:%M}")
+
+    # Missing data visibly gray
+    plt.gca().set_facecolor("#eeeeee")
+
     plt.tight_layout()
     plt.savefig(os.path.join(GRAPH_DIR, filename))
     plt.close()
