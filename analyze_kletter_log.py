@@ -87,7 +87,7 @@ heatmap_boulder = heatmap_boulder.reindex(hours)
 # -----------------------------
 # DISPLAY-ORDER (nur Anzeige!)
 # -----------------------------
-day_display_order = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sut", "Sun"]
+day_display_order = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 heatmap_seil = heatmap_seil[day_display_order]
 heatmap_boulder = heatmap_boulder[day_display_order]
