@@ -2,7 +2,7 @@ name: Kletter Scraper
 
 on:
   schedule:
-    - cron: "*/7 * * * *"   # alle 7 Minuten
+    - cron: "*/7 * * * *"
   workflow_dispatch:
 
 jobs:
@@ -10,9 +10,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Check time window (09:00–22:00 Vienna)
+        env:
+          TZ: Europe/Vienna
+        run: |
+          HOUR=$(date +%H)
+          if [ "$HOUR" -lt 9 ] || [ "$HOUR" -ge 22 ]; then
+            echo "Outside allowed time window (Vienna time). Exiting."
+            exit 0
+          fi
+
       - uses: actions/checkout@v3
         with:
-          fetch-depth: 0   # wichtig für rebase!
+          fetch-depth: 0
 
       - name: Pull latest changes before modifying log
         run: |
