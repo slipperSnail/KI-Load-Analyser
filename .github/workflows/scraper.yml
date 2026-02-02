@@ -1,5 +1,9 @@
 name: Kletter Scraper
 
+concurrency:
+  group: kletter-scraper
+  cancel-in-progress: true
+
 on:
   schedule:
     - cron: "*/7 * * * *"
