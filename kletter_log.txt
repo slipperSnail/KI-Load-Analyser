@@ -1980,3 +1980,4 @@ Sun 2026-03-22 12:40:30 - Seil: 43% | Boulder: 46%
 Sun 2026-03-22 12:57:29 - Seil: 46% | Boulder: 43%
 Sun 2026-03-22 14:10:48 - Seil: 46% | Boulder: 38%
 Sun 2026-03-22 14:53:42 - Seil: 33% | Boulder: 35%
+Sun 2026-03-22 15:28:26 - Seil: 42% | Boulder: 25%
