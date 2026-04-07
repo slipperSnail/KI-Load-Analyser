@@ -2211,3 +2211,4 @@ Tue 2026-04-07 12:52:46 - Seil: <span class='ki-ausl-seil-val' aria-live='polite
 Tue 2026-04-07 13:52:29 - Seil: <span class='ki-ausl-seil-val' aria-live='polite'>17</span>% | Boulder: <span class='ki-ausl-boulder-val' aria-live='polite'>42</span>%
 Tue 2026-04-07 15:13:17 - Seil: <span class='ki-ausl-seil-val' aria-live='polite'>19</span>% | Boulder: <span class='ki-ausl-boulder-val' aria-live='polite'>41</span>%
 Tue 2026-04-07 16:50:31 - Seil: <span class='ki-ausl-seil-val' aria-live='polite'>37</span>% | Boulder: <span class='ki-ausl-boulder-val' aria-live='polite'>53</span>%
+Tue 2026-04-07 18:06:52 - Seil: <span class='ki-ausl-seil-val' aria-live='polite'>44</span>% | Boulder: <span class='ki-ausl-boulder-val' aria-live='polite'>79</span>%
