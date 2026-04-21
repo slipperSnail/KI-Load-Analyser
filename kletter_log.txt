@@ -2371,3 +2371,4 @@ Tue 2026-04-21 10:57:45 - Seil: 31% | Boulder: 24%
 Tue 2026-04-21 12:24:57 - Seil: 31% | Boulder: 35%
 Tue 2026-04-21 13:39:28 - Seil: 15% | Boulder: 41%
 Tue 2026-04-21 14:46:15 - Seil: 18% | Boulder: 37%
+Tue 2026-04-21 16:25:07 - Seil: 34% | Boulder: 51%
