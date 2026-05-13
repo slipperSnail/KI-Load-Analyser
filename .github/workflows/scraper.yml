@@ -12,10 +12,8 @@ jobs:
     steps:
       - name: Check time window (09:00–22:00 Vienna)
         id: timecheck
-        env:
-          TZ: Europe/Vienna
         run: |
-          HOUR=$(date +%H)
+          HOUR=$(TZ="Europe/Vienna" date +%H)
           if [ "$HOUR" -lt 9 ] || [ "$HOUR" -ge 22 ]; then
             echo "skip=true" >> $GITHUB_OUTPUT
           else
