@@ -2488,3 +2488,4 @@ Sat 2026-11-14 16:00:58 - Seil: 0% | Boulder: 41%
 Sat 2026-11-14 20:53:11 - Seil: 0% | Boulder: 27%
 Sun 2026-11-15 11:44:54 - Seil: 0% | Boulder: 42%
 Sun 2026-11-15 18:26:52 - Seil: 0% | Boulder: 39%
+Mon 2026-11-16 10:02:36 - Seil: 0% | Boulder: 5%
