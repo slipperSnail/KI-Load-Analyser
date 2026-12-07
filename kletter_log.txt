@@ -3608,3 +3608,4 @@ Mon 2026-12-07 13:32:30 - Seil: 30% | Boulder: 11%
 Mon 2026-12-07 13:36:24 - Seil: 30% | Boulder: 11%
 Mon 2026-12-07 13:40:45 - Seil: 30% | Boulder: 11%
 Mon 2026-12-07 13:44:27 - Seil: 30% | Boulder: 11%
+Mon 2026-12-07 13:48:26 - Seil: 30% | Boulder: 8%
