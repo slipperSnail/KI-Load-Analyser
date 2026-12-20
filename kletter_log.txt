@@ -6153,3 +6153,4 @@ Sun 2026-12-20 15:06:29 - Seil: 62% | Boulder: 70%
 Sun 2026-12-20 15:08:27 - Seil: 62% | Boulder: 70%
 Sun 2026-12-20 15:12:27 - Seil: 62% | Boulder: 70%
 Sun 2026-12-20 15:16:30 - Seil: 61% | Boulder: 72%
+Sun 2026-12-20 15:20:45 - Seil: 61% | Boulder: 72%
